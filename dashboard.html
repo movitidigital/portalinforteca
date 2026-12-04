@@ -7124,11 +7124,84 @@ function abrirModalPortabilidade(id) {
   $('mpMotivo').value = p.portabilidade_motivo || '';
   toggleMotivoFalhaPorta();
 
+  // Reseta o botão Salvar ao abrir o modal
+  const btn = $('mpBtnSalvar');
+  if (btn) {
+    btn.disabled = false;
+    btn.innerHTML = '<i data-lucide="save" class="w-4 h-4"></i> Salvar';
+  }
+
   $('mpAlert').classList.add('hidden');
   $('modalPortabilidade').classList.remove('hidden');
   lucide.createIcons();
 }
 
+function fecharModalPortabilidade() {
+  $('modalPortabilidade').classList.add('hidden');
+  state.portabilidadeEmEdicao = null;
+}
+
+function toggleMotivoFalhaPorta() {
+  const st = $('mpStatus').value;
+  $('mpMotivoBox').classList.toggle('hidden', st !== 'FALHA');
+}
+
+async function salvarPortabilidade() {
+  const p = state.portabilidadeEmEdicao;
+  if (!p) return;
+
+  const novoStatus = $('mpStatus').value;
+  const motivo = $('mpMotivo').value.trim();
+  const alertBox = $('mpAlert');
+  const btn = $('mpBtnSalvar');
+
+  if (novoStatus === 'FALHA' && !motivo) {
+    alertBox.textContent = 'Informe o motivo da falha.';
+    alertBox.className = 'text-xs p-3 rounded-xl border font-medium bg-red-50 border-red-200 text-red-600';
+    alertBox.classList.remove('hidden');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Salvando…`;
+  lucide.createIcons();
+
+  try {
+    const { error } = await supabaseClient
+      .from('clientes_faturas')
+      .update({
+        portabilidade_status: novoStatus,
+        portabilidade_motivo: novoStatus === 'FALHA' ? motivo : null,
+        portabilidade_atualizado_em: new Date().toISOString(),
+      })
+      .eq('id', p.id);
+
+    if (error) throw error;
+
+    // Log
+    try {
+      await supabaseClient.rpc('registrar_log', {
+        p_tabela: 'clientes_faturas',
+        p_registro: p.id,
+        p_acao: `portabilidade_${novoStatus.toLowerCase()}`,
+        p_antes: null,
+        p_depois: { status: novoStatus, motivo }
+      });
+    } catch (_) {}
+
+    fecharModalPortabilidade();
+    await carregarPortabilidades();
+    mostrarToastCopy('✅ Portabilidade atualizada!');
+  } catch (err) {
+    alertBox.textContent = 'Erro: ' + err.message;
+    alertBox.className = 'text-xs p-3 rounded-xl border font-medium bg-red-50 border-red-200 text-red-600';
+    alertBox.classList.remove('hidden');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i data-lucide="save" class="w-4 h-4"></i> Salvar';
+    lucide.createIcons();
+  }
+}
 function fecharModalPortabilidade() {
   $('modalPortabilidade').classList.add('hidden');
   state.portabilidadeEmEdicao = null;
