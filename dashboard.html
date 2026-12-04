@@ -2307,39 +2307,6 @@ function clientePassaFiltroVencimento(c, rangeFiltro, diaFiltro, dataExata) {
     /* ==========================================================
        CLIPBOARD + TOAST
        ========================================================== */
-async function copiarTexto(texto, alvo = 'Informação') {
-  if (!texto) return;
-
-  try {
-    await navigator.clipboard.writeText(texto);
-
-    // 1. Feedback visual no botão, caso "this" (HTMLElement) tenha sido passado
-    if (alvo instanceof HTMLElement) {
-      const htmlOriginal = alvo.innerHTML;
-      alvo.classList.add('copiado');
-      alvo.innerHTML = '<i class="fas fa-check"></i> Copiado';
-
-      setTimeout(() => {
-        alvo.classList.remove('copiado');
-        alvo.innerHTML = htmlOriginal;
-      }, 1800);
-    }
-
-    // 2. Feedback via Toast (usa o texto passado ou data-campo do botão)
-    const nomeCampo = typeof alvo === 'string'
-      ? alvo
-      : (alvo?.dataset?.campo || 'Texto');
-
-    if (typeof mostrarToast === 'function') {
-      mostrarToast(`${nomeCampo} copiado com sucesso!`, 'success');
-    }
-  } catch (err) {
-    console.error('Erro ao copiar:', err);
-    if (typeof mostrarToast === 'function') {
-      mostrarToast('Não foi possível copiar o texto.', 'error');
-    }
-  }
-}
 
     let _toastCopyTimer = null;
     function mostrarToastCopy(texto) {
@@ -5886,15 +5853,38 @@ function mostrarToast(mensagem) {
   }, 3000);
 }
 
-// Função unificada para copiar
-function copiarTexto(texto, nomeCampo) {
-  if (!texto || texto === '—') return;
-  
-  navigator.clipboard.writeText(texto).then(() => {
-    mostrarToast(`${nomeCampo} copiado com sucesso!`);
-  }).catch(err => {
-    console.error('Erro ao copiar: ', err);
-  });
+async function copiarTexto(texto, alvo = 'Informação') {
+  if (!texto) return;
+
+  try {
+    await navigator.clipboard.writeText(texto);
+
+    // Destaca o botão se "this" (elemento HTML) foi enviado
+    if (alvo instanceof HTMLElement) {
+      const htmlOriginal = alvo.innerHTML;
+      alvo.classList.add('copiado');
+      alvo.innerHTML = '<i class="fas fa-check"></i> Copiado';
+
+      setTimeout(() => {
+        alvo.classList.remove('copiado');
+        alvo.innerHTML = htmlOriginal;
+      }, 1800);
+    }
+
+    // Dispara o toast com o nome do campo
+    const nomeCampo = typeof alvo === 'string'
+      ? alvo
+      : (alvo?.dataset?.campo || 'Texto');
+
+    if (typeof mostrarToast === 'function') {
+      mostrarToast(`${nomeCampo} copiado com sucesso!`, 'success');
+    }
+  } catch (err) {
+    console.error('Erro ao copiar:', err);
+    if (typeof mostrarToast === 'function') {
+      mostrarToast('Não foi possível copiar o texto.', 'error');
+    }
+  }
 }
 function cardSuspensaoHTML(s) {
   const isCancelado = String(s.status_cancelamento || '').toUpperCase().includes('CANCELADO');
