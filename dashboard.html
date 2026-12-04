@@ -2307,33 +2307,39 @@ function clientePassaFiltroVencimento(c, rangeFiltro, diaFiltro, dataExata) {
     /* ==========================================================
        CLIPBOARD + TOAST
        ========================================================== */
-    async function copiarTexto(texto, elemento) {
-      if (!texto || texto === '—' || texto === '---') return;
+async function copiarTexto(texto, alvo = 'Informação') {
+  if (!texto) return;
 
-      try {
-        await navigator.clipboard.writeText(texto);
-      } catch (err) {
-        const ta = document.createElement('textarea');
-        ta.value = texto;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-      }
+  try {
+    await navigator.clipboard.writeText(texto);
 
-      if (elemento) {
-        const original = elemento.style.cssText;
-        elemento.style.transition = 'all 0.15s ease';
-        elemento.style.background = '#d1fae5';
-        elemento.style.color = '#047857';
-        elemento.style.transform = 'scale(1.05)';
-        setTimeout(() => { elemento.style.cssText = original; }, 400);
-      }
+    // 1. Feedback visual no botão, caso "this" (HTMLElement) tenha sido passado
+    if (alvo instanceof HTMLElement) {
+      const htmlOriginal = alvo.innerHTML;
+      alvo.classList.add('copiado');
+      alvo.innerHTML = '<i class="fas fa-check"></i> Copiado';
 
-      mostrarToastCopy(texto);
+      setTimeout(() => {
+        alvo.classList.remove('copiado');
+        alvo.innerHTML = htmlOriginal;
+      }, 1800);
     }
+
+    // 2. Feedback via Toast (usa o texto passado ou data-campo do botão)
+    const nomeCampo = typeof alvo === 'string'
+      ? alvo
+      : (alvo?.dataset?.campo || 'Texto');
+
+    if (typeof mostrarToast === 'function') {
+      mostrarToast(`${nomeCampo} copiado com sucesso!`, 'success');
+    }
+  } catch (err) {
+    console.error('Erro ao copiar:', err);
+    if (typeof mostrarToast === 'function') {
+      mostrarToast('Não foi possível copiar o texto.', 'error');
+    }
+  }
+}
 
     let _toastCopyTimer = null;
     function mostrarToastCopy(texto) {
@@ -2469,19 +2475,18 @@ document.getElementById('btnMenuUsuarios')?.classList.remove('hidden');
       window.location.href = 'index.html';
     }
 
-    const TITULOS = {
-      dashboard: 'Visão Geral',
-      clientes: 'Base Geral de Clientes',
-      faturas: 'Acompanhamento de Faturas TIM',
-      suspensoes: 'Gestão de Acessos — Suspensões e Cancelamentos',
-      gestao: 'Gestão de Clientes TIM',
-      suspensoes: 'Gestão de Suspensões',
-      portabilidades: 'Gestão de Portabilidades',
-      prospeccao: 'Prospecção de Clientes',
-      conciliacao: 'Conciliação TIM',
-      espelho:     'Meu Espelho de Comissão',
-      politicas:   'Políticas de Comissão',
-    };
+const TITULOS = {
+  dashboard: 'Visão Geral',
+  clientes: 'Base Geral de Clientes',
+  faturas: 'Acompanhamento de Faturas TIM',
+  suspensoes: 'Gestão de Acessos — Suspensões e Cancelamentos',
+  gestao: 'Gestão de Clientes TIM',
+  portabilidades: 'Gestão de Portabilidades',
+  prospeccao: 'Prospecção de Clientes',
+  conciliacao: 'Conciliação TIM',
+  espelho: 'Meu Espelho de Comissão',
+  politicas: 'Políticas de Comissão',
+};
 
 function navegar(destino) {
   // 1. Esconde TODAS as views
