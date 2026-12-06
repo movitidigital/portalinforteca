@@ -1962,7 +1962,16 @@ async function salvarPlanoRemuneracao() {
     }
     
     fecharModalPlano();
-    carregarBaseRemuneracao();
+    await carregarBaseRemuneracao();
+
+    // Sincroniza o espelho automaticamente após atualizar a base
+    if (typeof carregarEspelho === 'function') {
+      await carregarEspelho();
+    }
+
+    if (typeof mostrarToast === 'function') {
+      mostrarToast('Base de remuneração atualizada e sincronizada!');
+    }
   } catch (err) {
     alert('Erro ao salvar: ' + err.message);
   }
