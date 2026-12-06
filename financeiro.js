@@ -752,9 +752,13 @@ async function carregarEspelho() {
         const metaFatTotal = Number(metaCons['FAT TOTAL TIM'] || (metaFatPos + metaFatControle));
 
         const realizadoAparelho = soma(d['APARELHO']);
+        const metaAparelho = Number(metaCons['APARELHO'] || 0);
 
-        // LÓGICA DE ACESSÓRIOS M+1 (Competência D+2)
+        // LÓGICA DE ACESSÓRIOS M+1 (Competência D+2 — Individual e Loja)
         let realizadoAcessorios = 0;
+        let realizadoLojaAcessorios = 0;
+        let metaLojaAcessoriosM1 = Number(metaLoja['ACESSÓRIOS'] || 0);
+
         try {
           const [anoComp, mesComp] = competencia.split('-');
           let proxAno = parseInt(anoComp, 10);
@@ -780,11 +784,16 @@ async function carregarEspelho() {
             if (consultorAcess) {
               realizadoAcessorios = soma(consultorAcess.diario?.['ACESSÓRIOS']);
             }
+            realizadoLojaAcessorios = consultoresAcess.reduce((s, c) => s + soma((c.diario || {})['ACESSÓRIOS']), 0);
+            if (metaAcessData.dados.metaLoja?.['ACESSÓRIOS'] != null) {
+              metaLojaAcessoriosM1 = Number(metaAcessData.dados.metaLoja['ACESSÓRIOS']) || 0;
+            }
           }
         } catch (e) {
           console.warn('[Acessórios M+1] Erro ao buscar mês seguinte:', e);
         }
 
+        // 1. Atingimento SERVIÇOS (Faturamento TIM)
         const pctFat = metaFatTotal > 0 ? (realizadoFatTotal / metaFatTotal) * 100 : 0;
         bateuPessoal = pctFat >= 100;
 
@@ -795,6 +804,17 @@ async function carregarEspelho() {
         const pctLoja = metaLojaFatTotal > 0 ? (realizadoLojaFat / metaLojaFatTotal) * 100 : 0;
         lojaBateu = pctLoja >= 100;
 
+        // 2. Atingimento APARELHOS (Pessoal e Loja)
+        const bateuPessoalAparelho = metaAparelho > 0 && realizadoAparelho >= metaAparelho;
+        const realizadoLojaAparelho = consultores.reduce((s, c) => s + soma((c.diario || {})['APARELHO']), 0);
+        const metaLojaAparelho = Number(metaLoja['APARELHO'] || 0);
+        const bateuLojaAparelho = metaLojaAparelho > 0 && realizadoLojaAparelho >= metaLojaAparelho;
+
+        // 3. Atingimento ACESSÓRIOS (Pessoal e Loja)
+        const metaAcessorios = Number(metaCons['ACESSÓRIOS'] || 0);
+        const bateuPessoalAcessorios = metaAcessorios > 0 && realizadoAcessorios >= metaAcessorios;
+        const bateuLojaAcessorios = metaLojaAcessoriosM1 > 0 && realizadoLojaAcessorios >= metaLojaAcessoriosM1;
+
         metaInfo = {
           realizadoFatTotal, metaFatTotal, pctFat,
           realizadoFatPos, realizadoFatControle, metaFatPos, metaFatControle,
@@ -803,8 +823,10 @@ async function carregarEspelho() {
           pct: pctFat, bateuPessoal,
           metaPortabilidade: Number(metaCons['PORTABILIDADE'] || 0),
           realizadoPortabilidade,
-          metaAparelho: Number(metaCons['APARELHO'] || 0), realizadoAparelho,
-          metaAcessorios: Number(metaCons['ACESSÓRIOS'] || 0), realizadoAcessorios,
+          metaAparelho, realizadoAparelho,
+          bateuPessoalAparelho, bateuLojaAparelho,
+          metaAcessorios, realizadoAcessorios,
+          bateuPessoalAcessorios, bateuLojaAcessorios,
           realizadoLoja: realizadoLojaFat, metaLoja: metaLojaFatTotal, pctLoja, bateuLoja: lojaBateu,
           diasTrabalhados: Number(parametros.diasTrabalhados) || 0,
           diasRestantes: Number(parametros.diasRestantes) || 0,
@@ -1157,11 +1179,13 @@ async function renderizarPrevisao() {
   const fmtR = v => 'R$ ' + Number(v || 0).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
 
   const politicas = await obterPoliticas();
-  const tier = resolverTier(meta);
+  const tierServico   = resolverTier(meta);
+  const tierAparelho  = resolverTier({ bateuPessoal: meta?.bateuPessoalAparelho, bateuLoja: meta?.bateuLojaAparelho });
+  const tierAcessorio = resolverTier({ bateuPessoal: meta?.bateuPessoalAcessorios, bateuLoja: meta?.bateuLojaAcessorios });
 
-  const fatorAparelho   = resolverFator(politicas, 'APARELHO',    tier);
-  const fatorAcessorio  = resolverFator(politicas, 'ACESSORIO',   tier);
-  const fatorServico    = resolverFator(politicas, 'SERVICO_TIM', tier);
+  const fatorAparelho   = resolverFator(politicas, 'APARELHO',    tierAparelho);
+  const fatorAcessorio  = resolverFator(politicas, 'ACESSORIO',   tierAcessorio);
+  const fatorServico    = resolverFator(politicas, 'SERVICO_TIM', tierServico);
   const fatorAcelerador = politicas?.SERVICO_TIM?.ACELERADOR_PORTABILIDADE ?? 0.15;
 
   const metaPort = p.portabilidade_meta || meta?.metaPortabilidade || 0;
@@ -2971,6 +2995,10 @@ async function gerarEspelhosCompetencia() {
     for (const vend of vendedores) {
       let bateuPessoal = false;
       let lojaBateu = false;
+      let bateuPessoalAparelho = false;
+      let bateuLojaAparelho = false;
+      let bateuPessoalAcessorios = false;
+      let bateuLojaAcessorios = false;
       let valAparelhos = 0;
       let valAcessorios = 0;
 
@@ -2984,6 +3012,8 @@ async function gerarEspelhosCompetencia() {
          if (consultor) {
             const soma = (arr) => (arr || []).reduce((a, b) => a + (Number(b) || 0), 0);
             const d = consultor.diario || {};
+
+            // 1. Atingimento SERVIÇOS (Faturamento TIM)
             const realizadoFatTotal = soma(d['PÓS FAT.']) + soma(d['CONTROLE FAT.']);
             const metaFatTotal = Number(metaCons['FAT TOTAL TIM'] || (Number(metaCons['PÓS FAT.'] || 0) + Number(metaCons['CONTROLE FAT.'] || 0)));
             bateuPessoal = metaFatTotal > 0 && (realizadoFatTotal / metaFatTotal) >= 1;
@@ -2992,7 +3022,19 @@ async function gerarEspelhosCompetencia() {
             const metaLojaFatTotal = Number(metaLoja['FAT TOTAL TIM'] || 0) || (Number(metaLoja['PÓS FAT.'] || 0) + Number(metaLoja['CONTROLE FAT.'] || 0));
             lojaBateu = metaLojaFatTotal > 0 && (realizadoLojaFat / metaLojaFatTotal) >= 1;
 
+            // 2. Atingimento APARELHOS (Pessoal e Loja)
             valAparelhos = soma(d['APARELHO']);
+            const metaAparelho = Number(metaCons['APARELHO'] || 0);
+            bateuPessoalAparelho = metaAparelho > 0 && valAparelhos >= metaAparelho;
+
+            const realizadoLojaAparelho = consultores.reduce((s, c) => s + soma((c.diario || {})['APARELHO']), 0);
+            const metaLojaAparelho = Number(metaLoja['APARELHO'] || 0);
+            bateuLojaAparelho = metaLojaAparelho > 0 && realizadoLojaAparelho >= metaLojaAparelho;
+
+            // 3. Atingimento ACESSÓRIOS M+1 (Pessoal e Loja)
+            const metaAcessorios = Number(metaCons['ACESSÓRIOS'] || 0);
+            let metaLojaAcessoriosM1 = Number(metaLoja['ACESSÓRIOS'] || 0);
+            let realizadoLojaAcessorios = 0;
 
             if (metaAcessData?.dados) {
               const consultoresAcess = metaAcessData.dados.consultores || [];
@@ -3000,7 +3042,14 @@ async function gerarEspelhosCompetencia() {
               if (consultorAcess) {
                 valAcessorios = soma(consultorAcess.diario?.['ACESSÓRIOS']);
               }
+              realizadoLojaAcessorios = consultoresAcess.reduce((s, c) => s + soma((c.diario || {})['ACESSÓRIOS']), 0);
+              if (metaAcessData.dados.metaLoja?.['ACESSÓRIOS'] != null) {
+                metaLojaAcessoriosM1 = Number(metaAcessData.dados.metaLoja['ACESSÓRIOS']) || 0;
+              }
             }
+
+            bateuPessoalAcessorios = metaAcessorios > 0 && valAcessorios >= metaAcessorios;
+            bateuLojaAcessorios = metaLojaAcessoriosM1 > 0 && realizadoLojaAcessorios >= metaLojaAcessoriosM1;
          }
       }
 
@@ -3009,20 +3058,22 @@ async function gerarEspelhosCompetencia() {
       });
       if (pErr) throw new Error(`Erro ao calcular previsão para ${vend}: ${pErr.message}`);
 
-      const tier = resolverTier({ bateuLoja: lojaBateu, bateuPessoal });
-      const fatorAparelho = resolverFator(politicas, 'APARELHO', tier);
-      const fatorAcessorio = resolverFator(politicas, 'ACESSORIO', tier);
+      const tierAparelho  = resolverTier({ bateuLoja: bateuLojaAparelho,   bateuPessoal: bateuPessoalAparelho });
+      const tierAcessorio = resolverTier({ bateuLoja: bateuLojaAcessorios, bateuPessoal: bateuPessoalAcessorios });
 
-      const comissaoAparelhos = valAparelhos * fatorAparelho;
-      const comissaoAcessorios = valAcessorios * fatorAcessorio;
-      const totalServicos = Number(p.total_servicos || 0);
+      const fatorAparelho  = resolverFator(politicas, 'APARELHO',  tierAparelho);
+      const fatorAcessorio = resolverFator(politicas, 'ACESSORIO', tierAcessorio);
+
+      const comissaoAparelhos  = Number((valAparelhos  * fatorAparelho).toFixed(2));
+      const comissaoAcessorios = Number((valAcessorios * fatorAcessorio).toFixed(2));
+      const totalServicos      = Number(p.total_servicos || 0);
 
       const metaPort = p.portabilidade_meta || 0;
       const realPort = p.portabilidade_realizado || 0;
       const bateuPort = metaPort > 0 && realPort >= metaPort;
       const portEstado = metaPort === 0 ? 'SEM_META' : (!bateuPort ? 'FALTAM_PORT' : (!bateuPessoal ? 'FALTA_FAT' : 'LIBERADO'));
       const aceleradorPort = portEstado === 'LIBERADO' ? (totalServicos * 0.15) : 0;
-      const totalFinal = totalServicos + comissaoAparelhos + comissaoAcessorios + aceleradorPort;
+      const totalFinal = Number((totalServicos + comissaoAparelhos + comissaoAcessorios + aceleradorPort).toFixed(2));
 
       await supabaseClient.from('financeiro_espelhos_b2c').delete().eq('mes_competencia_venda', `${mes}-01`).eq('vendedor_id', vend);
 
