@@ -2491,7 +2491,7 @@ async function exportarEspelhoPdf() {
     agrupados[i.tipo_item].total += Number(i.valor_comissao_final) || 0;
   });
 
-  // 🚀 Cálculo do total de QTD para o PDF
+  // Cálculo do total de QTD para o PDF
   const totalQtdServicosPdf = Object.values(agrupados).reduce((sum, item) => sum + item.qtd, 0);
 
   const linhasServicos = Object.entries(agrupados)
@@ -2588,15 +2588,15 @@ async function exportarEspelhoPdf() {
   const dataEmissao = `${String(hoje.getDate()).padStart(2,'0')}/${String(hoje.getMonth()+1).padStart(2,'0')}/${hoje.getFullYear()}`;
 
   const html = `
-    <div style="padding:30px 40px; font-family: Arial, sans-serif; color:#1e293b; background:#fff; width:100%; box-sizing:border-box;">
-      <table style="width:100%; border-bottom:3px solid #0e8890; padding-bottom:14px; margin-bottom:22px;">
+    <div style="padding:26px 38px; font-family: Arial, sans-serif; color:#1e293b; background:#fff; width:100%; box-sizing:border-box;">
+      <table style="width:100%; border-bottom:3px solid #0e8890; padding-bottom:12px; margin-bottom:18px;">
         <tr>
           <td style="vertical-align:middle;">
-            <img src="/LOGOINFORTECATIM2026.png" alt="Inforteca" style="height:60px; width:auto;">
+            <img src="/LOGOINFORTECATIM2026.png" alt="Inforteca" style="height:56px; width:auto;">
           </td>
           <td style="text-align:right; vertical-align:middle;">
             <div style="font-size:10px; font-weight:bold; color:#64748b; text-transform:uppercase;">Espelho de Comissão</div>
-            <div style="font-size:20px; font-weight:900; color:#000033; margin-top:4px;">${vendedor}</div>
+            <div style="font-size:19px; font-weight:900; color:#000033; margin-top:3px;">${vendedor}</div>
             <div style="font-size:11px; color:#64748b; margin-top:3px;">
               Competência: <strong>${competencia}</strong> 
               &nbsp;|&nbsp; 
@@ -2606,21 +2606,21 @@ async function exportarEspelhoPdf() {
         </tr>
       </table>
 
-      <table style="width:100%; margin-bottom:24px; border-collapse:separate; border-spacing:6px;">
+      <table style="width:100%; margin-bottom:20px; border-collapse:separate; border-spacing:6px;">
         <tr>
-          <td style="background:#f1f5f9; padding:12px; border-radius:6px; width:25%;">
+          <td style="background:#f1f5f9; padding:11px; border-radius:6px; width:25%;">
             <div style="font-size:9px; color:#64748b; text-transform:uppercase; font-weight:700;">Serviços TIM</div>
             <div style="font-size:15px; font-weight:900; color:#0f172a; margin-top:4px;">R$ ${fmt(e.total_comissao_servicos)}</div>
           </td>
-          <td style="background:#f1f5f9; padding:12px; border-radius:6px; width:25%;">
+          <td style="background:#f1f5f9; padding:11px; border-radius:6px; width:25%;">
             <div style="font-size:9px; color:#64748b; text-transform:uppercase; font-weight:700;">Acessórios</div>
             <div style="font-size:15px; font-weight:900; color:#0f172a; margin-top:4px;">R$ ${fmt(e.total_comissao_acessorios)}</div>
           </td>
-          <td style="background:#f1f5f9; padding:12px; border-radius:6px; width:25%;">
+          <td style="background:#f1f5f9; padding:11px; border-radius:6px; width:25%;">
             <div style="font-size:9px; color:#64748b; text-transform:uppercase; font-weight:700;">Aparelhos</div>
             <div style="font-size:15px; font-weight:900; color:#0f172a; margin-top:4px;">R$ ${fmt(e.total_comissao_aparelhos)}</div>
           </td>
-          <td style="background:#0e8890; padding:12px; border-radius:6px; width:25%;">
+          <td style="background:#0e8890; padding:11px; border-radius:6px; width:25%;">
             <div style="font-size:9px; color:#d1fae5; text-transform:uppercase; font-weight:700;">Total a Receber</div>
             <div style="font-size:17px; font-weight:900; color:#fff; margin-top:4px;">R$ ${fmt(totalFinalPdf)}</div>
           </td>
@@ -2630,40 +2630,40 @@ async function exportarEspelhoPdf() {
       ${performancePdf}
 
       <div style="font-size:12px; font-weight:900; color:#000033; text-transform:uppercase; margin-bottom:8px;">Serviços TIM</div>
-      <table style="width:100%; border-collapse:collapse; margin-bottom:16px;">
+      <table style="width:100%; border-collapse:collapse; margin-bottom:14px;">
         <thead>
           <tr style="background:#f8fafc;">
-            <th style="padding:8px;text-align:left;font-size:9px;color:#64748b;text-transform:uppercase;border-bottom:2px solid #e2e8f0;">Plano</th>
-            <th style="padding:8px;text-align:center;font-size:9px;color:#64748b;text-transform:uppercase;border-bottom:2px solid #e2e8f0;">Qtd</th>
-            <th style="padding:8px;text-align:right;font-size:9px;color:#64748b;text-transform:uppercase;border-bottom:2px solid #e2e8f0;">VR</th>
-            <th style="padding:8px;text-align:center;font-size:9px;color:#64748b;text-transform:uppercase;border-bottom:2px solid #e2e8f0;">QT</th>
-            <th style="padding:8px;text-align:center;font-size:9px;color:#64748b;text-transform:uppercase;border-bottom:2px solid #e2e8f0;">Fator</th>
-            <th style="padding:8px;text-align:right;font-size:9px;color:#64748b;text-transform:uppercase;border-bottom:2px solid #e2e8f0;">Comissão</th>
+            <th style="padding:7px 8px;text-align:left;font-size:9px;color:#64748b;text-transform:uppercase;border-bottom:2px solid #e2e8f0;">Plano</th>
+            <th style="padding:7px 8px;text-align:center;font-size:9px;color:#64748b;text-transform:uppercase;border-bottom:2px solid #e2e8f0;">Qtd</th>
+            <th style="padding:7px 8px;text-align:right;font-size:9px;color:#64748b;text-transform:uppercase;border-bottom:2px solid #e2e8f0;">VR</th>
+            <th style="padding:7px 8px;text-align:center;font-size:9px;color:#64748b;text-transform:uppercase;border-bottom:2px solid #e2e8f0;">QT</th>
+            <th style="padding:7px 8px;text-align:center;font-size:9px;color:#64748b;text-transform:uppercase;border-bottom:2px solid #e2e8f0;">Fator</th>
+            <th style="padding:7px 8px;text-align:right;font-size:9px;color:#64748b;text-transform:uppercase;border-bottom:2px solid #e2e8f0;">Comissão</th>
           </tr>
         </thead>
         <tbody>${linhasServicos}</tbody>
         <tfoot>
           <tr>
-            <td style="padding:9px;text-align:right;font-size:10px;font-weight:900;color:#475569;border-top:2px solid #e2e8f0;text-transform:uppercase;">Total</td>
-            <td style="padding:9px;text-align:center;font-size:12px;font-weight:900;color:#0f172a;border-top:2px solid #e2e8f0;">${totalQtdServicosPdf}</td>
-            <td colspan="3" style="padding:9px;text-align:right;font-size:10px;font-weight:900;color:#475569;border-top:2px solid #e2e8f0;text-transform:uppercase;">Subtotal Serviços</td>
-            <td style="padding:9px;text-align:right;font-size:13px;font-weight:900;color:#0f172a;border-top:2px solid #e2e8f0;">R$ ${fmt(e.total_comissao_servicos)}</td>
+            <td style="padding:8px;text-align:right;font-size:10px;font-weight:900;color:#475569;border-top:2px solid #e2e8f0;text-transform:uppercase;">Total</td>
+            <td style="padding:8px;text-align:center;font-size:12px;font-weight:900;color:#0f172a;border-top:2px solid #e2e8f0;">${totalQtdServicosPdf}</td>
+            <td colspan="3" style="padding:8px;text-align:right;font-size:10px;font-weight:900;color:#475569;border-top:2px solid #e2e8f0;text-transform:uppercase;">Subtotal Serviços</td>
+            <td style="padding:8px;text-align:right;font-size:13px;font-weight:900;color:#0f172a;border-top:2px solid #e2e8f0;">R$ ${fmt(e.total_comissao_servicos)}</td>
           </tr>
         </tfoot>
       </table>
 
       ${portabilidadePdf}
 
-      <table style="width:100%; margin-top:16px; margin-bottom:36px;">
+      <table style="width:100%; margin-top:14px; margin-bottom:24px;">
         <tr>
-          <td style="background:#000033;padding:14px 20px;border-radius:8px;">
+          <td style="background:#000033;padding:13px 20px;border-radius:8px;">
             <table style="width:100%;">
               <tr>
                 <td style="vertical-align:middle;">
                   <div style="font-size:9px;color:#94a3b8;text-transform:uppercase;letter-spacing:1.5px;font-weight:700;">Total Líquido a Receber</div>
                 </td>
                 <td style="text-align:right;vertical-align:middle;">
-                  <div style="font-size:24px;font-weight:900;color:#fff;">R$ ${fmt(totalFinalPdf)}</div>
+                  <div style="font-size:22px;font-weight:900;color:#fff;">R$ ${fmt(totalFinalPdf)}</div>
                 </td>
               </tr>
             </table>
@@ -2671,8 +2671,33 @@ async function exportarEspelhoPdf() {
         </tr>
       </table>
 
-      <div style="margin-top:32px; padding-top:14px; border-top:1px solid #cbd5e1; text-align:center;">
-        <div style="font-size:9px; color:#64748b; line-height:1.7;">
+      <!-- CAMPO DE CONFERÊNCIA E ASSINATURAS -->
+      <div style="margin-top:24px; margin-bottom:18px; page-break-inside:avoid;">
+        <div style="font-size:9px; color:#64748b; text-align:center; margin-bottom:34px;">
+          Declaro estar de acordo com os valores apurados e discriminados neste Espelho de Comissão.<br>
+          Garanhuns - PE, ______ de ______________________ de __________.
+        </div>
+        <table style="width:100%; border-collapse:collapse;">
+          <tr>
+            <td style="width:46%; text-align:center; vertical-align:top; padding:0 10px;">
+              <div style="border-top:1px solid #334155; padding-top:6px; font-size:10px; font-weight:900; color:#0f172a; text-transform:uppercase;">
+                ${vendedor}
+              </div>
+              <div style="font-size:9px; color:#64748b; margin-top:2px;">Consultor(a) de Vendas · Assinatura</div>
+            </td>
+            <td style="width:8%;"></td>
+            <td style="width:46%; text-align:center; vertical-align:top; padding:0 10px;">
+              <div style="border-top:1px solid #334155; padding-top:6px; font-size:10px; font-weight:900; color:#0f172a; text-transform:uppercase;">
+                INFORTECA LTDA
+              </div>
+              <div style="font-size:9px; color:#64748b; margin-top:2px;">Gestão / Financeiro · Assinatura</div>
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <div style="margin-top:16px; padding-top:10px; border-top:1px solid #cbd5e1; text-align:center;">
+        <div style="font-size:9px; color:#64748b; line-height:1.6;">
           <strong style="color:#0f172a;">INFORTECA LTDA</strong> · CNPJ 45.765.640/0001-20<br>
           Documento gerado eletronicamente em ${dataEmissao}
         </div>
