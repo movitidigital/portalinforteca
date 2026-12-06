@@ -345,28 +345,6 @@
       if (box) box.className = `p-1.5 rounded-xl ${ativo ? 'bg-[#0e8890]/12' : ''}`;
     });
   };
-  /* ============================================================
-     RENDER
-     ============================================================ */
-  function render() {
-    const aside = document.getElementById('sidebar');
-    if (!aside) return;
-
-    aside.innerHTML = `
-      <div>
-        ${buildBrandingHTML()}
-        ${buildMenuHTML()}
-      </div>
-      ${buildFooterHTML()}
-    `;
-
-    aplicarEstadoSidebarInicial();
-
-    if (window.lucide && window.lucide.createIcons) {
-      window.lucide.createIcons();
-    }
-  }
-
 
    
   /* ============================================================
