@@ -14,7 +14,7 @@
   const SUPABASE_URL = 'https://zldugoqlcrzarpqvtaoh.supabase.co';
   const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpsZHVnb3FsY3J6YXJwcXZ0YW9oIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA0NTU5NzUsImV4cCI6MjEwNjAzMTk3NX0.wUzL7ZmMdoksTVC_PlIiT1nDkhJnf7l0UYMcY-NShWA';
 
-  // 🚀 CORREÇÃO: Cria a instância global APENAS UMA VEZ
+  // Cria a instância global APENAS UMA VEZ
   if (!window.supabaseClient && window.supabase) {
     window.supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   }
@@ -41,51 +41,51 @@
     const mostraBusca = opts.mostraBusca === true;
     const mostraNotif = opts.mostraNotif === true;
 
-    header.className = 'h-16 md:h-20 bg-white border-b border-slate-200 flex items-center justify-between px-4 md:px-8 z-10 shrink-0';
+    header.className = 'h-16 md:h-[72px] bg-[#f4f7f6]/90 backdrop-blur-md border-b border-slate-200/80 flex items-center justify-between px-4 md:px-8 sticky top-0 z-20 shrink-0';
 
     header.innerHTML = `
-      <div class="flex md:hidden items-center gap-3">
-        <button onclick="if(window.toggleSidebar) toggleSidebar();" class="md:hidden p-2 text-slate-600 hover:bg-slate-100 rounded-lg">
-          <i data-lucide="menu" class="w-6 h-6"></i>
+      <!-- Lado Esquerdo: Título do Módulo (Desktop e Mobile) + Mini Avatar no Mobile -->
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- Avatar visível apenas no mobile (no desktop fica em destaque na sidebar) -->
+        <button onclick="abrirModalAvatar()" id="btnAbrirAvatarMobile"
+          class="md:hidden relative w-9 h-9 rounded-full bg-[#000033] border-2 border-[#0e8890] flex items-center justify-center text-teal-300 font-bold overflow-hidden shrink-0 shadow-sm"
+          title="Alterar foto de perfil">
+          <i data-lucide="user" id="headerAvatarIcone" class="w-4 h-4"></i>
+          <img id="headerAvatarImg" src="" alt="Foto de perfil" class="hidden absolute inset-0 w-full h-full object-cover">
         </button>
-        <h2 id="headerTitle" class="text-lg font-bold text-[#000033]">${escapeHTML(titulo)}</h2>
+
+        <div class="min-w-0">
+          <div class="hidden md:flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+            <span>Inforteca TIM</span>
+            <span>/</span>
+            <span class="text-[#0e8890]">Módulo Ativo</span>
+          </div>
+          <h2 id="headerTitle" class="text-base md:text-xl font-black text-[#000033] tracking-tight truncate">${escapeHTML(titulo)}</h2>
+        </div>
       </div>
 
-      <div class="flex items-center gap-4 ml-auto">
+      <!-- Lado Direito: Busca Rápida + Notificações -->
+      <div class="flex items-center gap-2.5 md:gap-3 ml-auto">
 
         ${mostraBusca ? `
           <button onclick="if(window.abrirBuscaGlobal) abrirBuscaGlobal();"
-            class="hidden sm:flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-700 transition-colors">
-            <i data-lucide="search" class="w-4 h-4"></i>
-            <span class="text-xs font-bold">Buscar</span>
-            <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-[10px] font-mono text-slate-500">Ctrl K</kbd>
+            class="flex items-center gap-2.5 px-3 md:px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200/90 text-slate-500 hover:text-[#000033] shadow-xs transition-all cursor-pointer">
+            <i data-lucide="search" class="w-4 h-4 text-[#0e8890]"></i>
+            <span class="hidden sm:inline text-xs font-bold">Buscar cliente ou linha...</span>
+            <kbd class="hidden md:inline-block px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded text-[10px] font-mono text-slate-500">Ctrl K</kbd>
           </button>
         ` : ''}
 
         ${mostraNotif ? `
-          <button class="relative p-2 text-slate-400 hover:text-[#0e8890] transition-colors rounded-full hover:bg-slate-50">
-            <i data-lucide="bell" class="w-5 h-5"></i>
+          <button class="relative p-2.5 bg-white hover:bg-slate-50 border border-slate-200/90 text-slate-500 hover:text-[#0e8890] transition-colors rounded-xl shadow-xs cursor-pointer"
+            title="Notificações">
+            <i data-lucide="bell" class="w-4 h-4"></i>
           </button>
         ` : ''}
 
-        <div class="h-8 w-px bg-slate-200"></div>
-
-        <div class="flex items-center gap-3">
-          <div class="text-right hidden sm:block">
-            <p id="userName" class="text-sm font-semibold text-slate-700 leading-none">Carregando...</p>
-            <p id="userPerm" class="text-xs text-slate-500 mt-1">...</p>
-          </div>
-
-          <button onclick="abrirModalAvatar()" id="btnAbrirAvatar"
-            class="relative w-10 h-10 rounded-full bg-[#0e8890]/10 border-2 border-[#0e8890]/20 hover:border-[#0e8890] flex items-center justify-center text-[#0e8890] font-bold overflow-hidden transition-all hover:scale-105 hover:shadow-lg group"
-            title="Alterar foto de perfil">
-            <i data-lucide="user" id="headerAvatarIcone" class="w-5 h-5"></i>
-            <img id="headerAvatarImg" src="" alt="Foto de perfil" class="hidden absolute inset-0 w-full h-full object-cover">
-            <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-              <i data-lucide="camera" class="w-4 h-4 text-white"></i>
-            </div>
-          </button>
-        </div>
+        <!-- Mantidos ocultos para compatibilidade com scripts legados -->
+        <span id="userName" class="hidden"></span>
+        <span id="userPerm" class="hidden"></span>
       </div>
     `;
 
@@ -112,7 +112,7 @@
               <p class="text-[10px] text-white/70 font-bold">JPG, PNG ou WebP · até 2 MB</p>
             </div>
           </div>
-          <button onclick="fecharModalAvatar()" class="text-white/70 hover:text-white transition-colors">
+          <button onclick="fecharModalAvatar()" class="text-white/70 hover:text-white transition-colors cursor-pointer">
             <i data-lucide="x" class="w-5 h-5"></i>
           </button>
         </div>
@@ -124,7 +124,7 @@
                 <i data-lucide="user" class="w-14 h-14 text-[#0e8890]"></i>
               </div>
               <button id="avatarBtnRemover" onclick="removerFotoPerfil()"
-                class="hidden absolute -top-1 -right-1 w-8 h-8 rounded-full bg-red-500 hover:bg-red-600 text-white shadow-lg flex items-center justify-center transition-transform hover:scale-110">
+                class="hidden absolute -top-1 -right-1 w-8 h-8 rounded-full bg-red-500 hover:bg-red-600 text-white shadow-lg flex items-center justify-center transition-transform hover:scale-110 cursor-pointer">
                 <i data-lucide="trash-2" class="w-4 h-4"></i>
               </button>
             </div>
@@ -136,13 +136,13 @@
 
           <div class="space-y-2">
             <button onclick="document.getElementById('avatarInput').click()"
-              class="w-full flex items-center justify-center gap-2 bg-[#0e8890] hover:bg-[#0b6c72] text-white py-3 rounded-xl text-sm font-black uppercase tracking-wide shadow-sm transition-colors">
+              class="w-full flex items-center justify-center gap-2 bg-[#0e8890] hover:bg-[#0b6c72] text-white py-3 rounded-xl text-sm font-black uppercase tracking-wide shadow-sm transition-colors cursor-pointer">
               <i data-lucide="upload" class="w-4 h-4"></i>
               <span id="avatarBtnTexto">Escolher Foto</span>
             </button>
 
             <button id="avatarBtnSalvar" onclick="salvarFotoPerfil()"
-              class="hidden w-full items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl text-sm font-black uppercase tracking-wide shadow-sm transition-colors">
+              class="hidden w-full items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl text-sm font-black uppercase tracking-wide shadow-sm transition-colors cursor-pointer">
               <i data-lucide="check" class="w-4 h-4"></i>
               Salvar Foto
             </button>
@@ -165,7 +165,6 @@
     if (!sb) return;
 
     try {
-      // 1) Sempre pega a sessão (com retry)
       let session = null;
       for (let i = 0; i < 30; i++) {
         const { data } = await sb.auth.getSession();
@@ -176,7 +175,6 @@
 
       _userHeader = session.user;
 
-      // 2) SEMPRE busca perfil direto do banco (ignora window.state)
       const { data: perfil, error } = await sb
         .from('perfis')
         .select('*')
@@ -184,28 +182,19 @@
         .maybeSingle();
 
       if (error) console.warn('[Header] Erro ao buscar perfil:', error);
-      if (!perfil) { console.warn('[Header] Perfil não encontrado'); return; }
+      if (!perfil) return;
 
       _perfilHeader = perfil;
 
-      // 3) Atualiza nome + permissão
       const nome = perfil?.nome_completo || session.user.email || 'Usuário';
       const perm = perfil?.permissao || 'Operador';
 
-      const elNome = $('userName');
-      const elPerm = $('userPerm');
-      if (elNome) elNome.textContent = nome;
-      if (elPerm) elPerm.textContent = perm;
+      if ($('userName')) $('userName').textContent = nome;
+      if ($('userPerm')) $('userPerm').textContent = perm;
+      if ($('sidebarUserName')) $('sidebarUserName').textContent = nome;
+      if ($('sidebarUserPerm')) $('sidebarUserPerm').textContent = perm;
 
-       const elSideNome = $('sidebarUserName');
-const elSidePerm = $('sidebarUserPerm');
-if (elSideNome) elSideNome.textContent = nome;
-if (elSidePerm) elSidePerm.textContent = perm;
-
-      // 4) Atualiza avatar
       atualizarAvatarUI(perfil?.avatar_url || null);
-
-      console.log('[Header] Perfil carregado:', { nome, perm, avatar: perfil?.avatar_url });
     } catch (e) {
       console.warn('[Header] Falha ao carregar perfil:', e);
     }
@@ -214,24 +203,26 @@ if (elSidePerm) elSidePerm.textContent = perm;
   /* ==========================================================
      AVATAR — UI
      ========================================================== */
-function atualizarAvatarUI(url) {
-  _avatarUrlAtual = url || null;
-  [
-    { img: $('headerAvatarImg'), icone: $('headerAvatarIcone') },
-    { img: $('sidebarAvatarImg'), icone: $('sidebarAvatarIcone') }
-  ].forEach(({ img, icone }) => {
-    if (!img || !icone) return;
-    if (url) {
-      img.src = url;
-      img.classList.remove('hidden');
-      icone.classList.add('hidden');
-    } else {
-      img.src = '';
-      img.classList.add('hidden');
-      icone.classList.remove('hidden');
-    }
-  });
-}
+  function atualizarAvatarUI(url) {
+    _avatarUrlAtual = url || null;
+    [
+      { img: $('headerAvatarImg'), icone: $('headerAvatarIcone') },
+      { img: $('sidebarAvatarImg'), icone: $('sidebarAvatarIcone') }
+    ].forEach(({ img, icone }) => {
+      if (!img || !icone) return;
+      if (url) {
+        img.src = url;
+        img.classList.remove('hidden');
+        icone.classList.add('hidden');
+      } else {
+        img.src = '';
+        img.classList.add('hidden');
+        icone.classList.remove('hidden');
+      }
+    });
+  }
+
+  window.atualizarAvatarUI = atualizarAvatarUI;
 
   function renderPreviewAvatar(url) {
     const box = $('avatarPreview');
@@ -260,8 +251,8 @@ function atualizarAvatarUI(url) {
     $('avatarBtnSalvar').classList.remove('flex');
     $('avatarBtnTexto').textContent = 'Escolher Foto';
 
-    $('avatarNomeUser').textContent = _perfilHeader?.nome_completo || 'Usuário';
-    $('avatarPermUser').textContent = _perfilHeader?.permissao || 'Operador';
+    $('avatarNomeUser').textContent = _perfilHeader?.nome_completo || window.state?.perfil?.nome_completo || 'Usuário';
+    $('avatarPermUser').textContent = _perfilHeader?.permissao || window.state?.perfil?.permissao || 'Operador';
 
     renderPreviewAvatar(_avatarUrlAtual);
     m.classList.remove('hidden');
@@ -339,7 +330,6 @@ function atualizarAvatarUI(url) {
       renderPreviewAvatar(publicUrl);
 
       mostrarAlertaAvatar('✅ Foto atualizada com sucesso!', 'emerald');
-
       setTimeout(() => window.fecharModalAvatar(), 1500);
     } catch (err) {
       console.error('[Avatar]', err);
@@ -405,21 +395,19 @@ function atualizarAvatarUI(url) {
   window.addEventListener('perfilPronto', (e) => {
     const perfil = e.detail?.perfil;
     const user = e.detail?.user;
-
     if (!perfil) return;
-
-    console.log('[Header] Evento perfilPronto recebido:', perfil);
 
     _perfilHeader = perfil;
     if (user) _userHeader = user;
 
-    // Atualiza nome + permissão
-    const elNome = $('userName');
-    const elPerm = $('userPerm');
-    if (elNome) elNome.textContent = perfil.nome_completo || user?.email || 'Usuário';
-    if (elPerm) elPerm.textContent = perfil.permissao || 'Operador';
+    const nome = perfil.nome_completo || user?.email || 'Usuário';
+    const perm = perfil.permissao || 'Operador';
 
-    // Atualiza avatar (header clicável)
+    if ($('userName')) $('userName').textContent = nome;
+    if ($('userPerm')) $('userPerm').textContent = perm;
+    if ($('sidebarUserName')) $('sidebarUserName').textContent = nome;
+    if ($('sidebarUserPerm')) $('sidebarUserPerm').textContent = perm;
+
     atualizarAvatarUI(perfil.avatar_url || null);
   });
 
@@ -444,9 +432,6 @@ function atualizarAvatarUI(url) {
   function boot() {
     const header = $('appHeader');
 
-    // ─────────────────────────────────────────────
-    // MODO COMPLETO: injeta o header inteiro
-    // ─────────────────────────────────────────────
     if (header) {
       renderHeader({
         titulo:      header.dataset.title || 'Portal',
@@ -460,10 +445,6 @@ function atualizarAvatarUI(url) {
       return;
     }
 
-    // ─────────────────────────────────────────────
-    // MODO COMPLEMENTAR: só injeta o modal de avatar
-    // (usado em páginas com header custom, tipo premiada.html)
-    // ─────────────────────────────────────────────
     if (!$('modalAvatar')) {
       document.body.insertAdjacentHTML('beforeend', MODAL_AVATAR_HTML);
       if (window.lucide) window.lucide.createIcons();
@@ -479,42 +460,42 @@ function atualizarAvatarUI(url) {
   } else {
     boot();
   }
-
-  setTimeout(boot, 200);
 })();
 
-
-// Mapeamento de qual módulo cada página pertence
+/* ==========================================================
+   GUARDIÃO DE ACESSO E BLOQUEIO DE ROTAS
+   ========================================================== */
 function getModuloDaPagina() {
-  const path = window.location.pathname;
-  if (path.includes('metas.html')) return 'metas';
+  const path = window.location.pathname.toLowerCase();
   if (path.includes('dashboard.html') || path === '/' || path.includes('index.html')) return 'dashboard';
-  if (path.includes('financeiro.html') || path.includes('conciliacao.html')) return 'conciliacao'; // Ajuste conforme seus nomes
-  // Adicione as outras páginas aqui:
-  // if (path.includes('faturas.html')) return 'faturas';
-  return null; 
+  if (path.includes('metas.html'))        return 'metas';
+  if (path.includes('usuarios.html'))     return 'usuarios';
+  if (path.includes('prospeccao.html'))   return 'prospeccao';
+  if (path.includes('relatorios.html'))   return 'relatorios';
+  if (path.includes('treinamento.html'))  return 'treinamento';
+  if (path.includes('premiada.html'))     return 'premiada';
+  if (path.includes('conciliacao.html'))  return 'conciliacao';
+  return null;
 }
 
 async function guardiaoDeAcesso() {
-  // 🚀 CORREÇÃO: Usa a conexão global que já foi criada no topo do header.js
   const supabaseClient = window.supabaseClient;
-  
-  if (!supabaseClient) {
-    console.warn('[Acesso] Supabase não inicializado.');
-    return;
-  }
+  if (!supabaseClient) return;
 
   const { data: { session } } = await supabaseClient.auth.getSession();
   if (!session) { window.location.href = 'index.html'; return; }
 
-  // Busca dados do usuário
   const { data: perfil } = await supabaseClient.from('perfis').select('*').eq('id', session.user.id).single();
   const { data: cargos } = await supabaseClient.from('cargos').select('*');
   const meuCargo = (cargos || []).find(c => c.id === perfil?.cargo_id);
   const isAdmin = meuCargo?.is_admin === true;
 
-  let perms = {};
-  const modulosSistema = ['dashboard','clientes','portabilidades','faturas','suspensoes','gestao','conciliacao','espelho','politicas','prospeccao','metas'];
+  const perms = {};
+  const modulosSistema = [
+    'dashboard', 'clientes', 'portabilidades', 'faturas', 'suspensoes', 'gestao',
+    'conciliacao', 'espelho', 'politicas', 'relatorios', 'prospeccao',
+    'treinamento', 'premiada', 'metas', 'usuarios'
+  ];
 
   if (isAdmin) {
     modulosSistema.forEach(m => perms[m] = 'editar');
@@ -530,20 +511,20 @@ async function guardiaoDeAcesso() {
     });
   }
 
-  // 1. ESCONDE OS ITENS DO MENU (Se o menu já tiver sido renderizado)
+  // 1. Esconde os itens sem permissão no menu desktop, barra mobile e gaveta mobile
   setTimeout(() => {
     modulosSistema.forEach(m => {
       if (perms[m] === 'nenhum' && m !== 'dashboard') {
-        const menuItem = document.querySelector(`.nav-item[data-nav="${m}"]`);
-        if (menuItem) menuItem.style.display = 'none'; // Oculta o botão
+        document.querySelectorAll(`[data-nav="${m}"], [data-mobile-nav="${m}"], [data-drawer-nav="${m}"]`).forEach(el => {
+          el.style.display = 'none';
+        });
       }
     });
   }, 100);
 
-  // 2. BLOQUEIO DE PÁGINA (Segurança Máxima)
+  // 2. Bloqueio de página externa caso o usuário acesse diretamente pela URL
   const paginaAtual = getModuloDaPagina();
   if (paginaAtual && perms[paginaAtual] === 'nenhum') {
-    // Se o cara digitou a URL e não tem acesso, destruímos a tela e mostramos o bloqueio
     document.body.innerHTML = `
       <div style="font-family:'Inter',sans-serif;background:#f4f7f6;height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;">
         <div style="background:#fff;border:1px solid #fecaca;border-radius:16px;padding:48px 32px;text-align:center;max-width:480px;box-shadow:0 4px 12px rgba(0,0,0,0.04);">
@@ -552,14 +533,12 @@ async function guardiaoDeAcesso() {
           </div>
           <h2 style="font-size:18px;font-weight:900;color:#0f172a;margin:0 0 8px;">Acesso Bloqueado</h2>
           <p style="font-size:14px;color:#64748b;margin:0 0 20px;">Você não tem permissão para visualizar esta página.</p>
-          <a href="dashboard.html" style="display:inline-block;background:#0f172a;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none;font-weight:700;font-size:14px;">Voltar ao Início</a>
+          <a href="dashboard.html" style="display:inline-block;background:#000033;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none;font-weight:700;font-size:14px;">Voltar ao Início</a>
         </div>
       </div>`;
     return;
   }
 
-  // 3. TUDO CERTO: MOSTRA A TELA SUAVEMENTE
-  // 🚀 CORREÇÃO: Só tenta remover a classe se o body existir
   if (document.body) {
     document.body.classList.remove('auth-loading');
   }
@@ -567,5 +546,5 @@ async function guardiaoDeAcesso() {
 
 document.addEventListener('DOMContentLoaded', () => {
   document.body.classList.add('auth-loading');
-  setTimeout(guardiaoDeAcesso, 50); 
+  setTimeout(guardiaoDeAcesso, 50);
 });
