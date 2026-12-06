@@ -1,41 +1,59 @@
 {
-  "name": "Inforteca Premiada",
+  "name": "Portal Inforteca",
   "short_name": "Inforteca",
-  "description": "Gamificação de vendas da Loja TIM Dom José",
-  "start_url": "/premiada.html",
+  "description": "Sistema de Gestão e Vendas — Loja TIM Dom José",
+  "start_url": "/dashboard.html",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#000033",
-  "theme_color": "#0e8890",
+  "theme_color": "#000033",
   "lang": "pt-BR",
   "categories": ["business", "productivity"],
   "icons": [
     {
-      "src": "/icon-192.png",
+      "src": "/icon-192.png?v=2",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "/icon-512.png",
+      "src": "/icon-192.png?v=2",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon-512.png?v=2",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png?v=2",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
   "shortcuts": [
     {
-      "name": "Meu Painel",
-      "short_name": "Painel",
+      "name": "Dashboard",
+      "short_name": "Início",
       "url": "/dashboard.html",
-      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+      "icons": [{ "src": "/icon-192.png?v=2", "sizes": "192x192" }]
     },
     {
-      "name": "Loja de Prêmios",
-      "short_name": "Loja",
-      "url": "/premiada.html#loja",
-      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+      "name": "Clientes TIM",
+      "short_name": "Clientes",
+      "url": "/dashboard.html#clientes",
+      "icons": [{ "src": "/icon-192.png?v=2", "sizes": "192x192" }]
+    },
+    {
+      "name": "Acompanhamento de Metas",
+      "short_name": "Metas",
+      "url": "/metas.html",
+      "icons": [{ "src": "/icon-192.png?v=2", "sizes": "192x192" }]
     }
   ]
 }
