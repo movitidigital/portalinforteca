@@ -293,105 +293,7 @@ body {
 
 </div>
 
-  <!-- 👋 SAUDAÇÃO E SELETOR DE MÊS -->
-  <div class="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-    <div>
-      <h1 id="greetingNome" class="text-2xl md:text-3xl font-black text-[#000033]">Bom dia!</h1>
-      <p id="greetingData" class="text-sm text-slate-500 mt-1">—</p>
-    </div>
-    
-    <!-- 🚀 NOVO SELETOR DE MÊS -->
-    <div class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-4 py-2 shadow-sm">
-      <i data-lucide="calendar" class="w-4 h-4 text-[#0e8890]"></i>
-      <label class="text-xs font-black text-slate-500 uppercase tracking-wider">Mês Ref:</label>
-      <select id="dashMesSelect" onchange="mudarMesDashboard(this.value)" class="bg-transparent text-sm font-bold text-[#000033] focus:outline-none cursor-pointer">
-        <!-- Preenchido via JS -->
-      </select>
-    </div>
-  </div>
 
-<!-- 📊 META + 🏆 RANKING (lado a lado em telas grandes) -->
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-
-  <!-- 🎯 META PESSOAL -->
-  <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col">
-    <div class="flex justify-between items-start mb-4">
-      <div>
-        <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
-          <i data-lucide="target" class="w-3 h-3"></i> Meta Pessoal
-        </p>
-        <h3 id="metaMesNome" class="text-base font-black text-[#000033] mt-1.5">—</h3>
-      </div>
-      <a href="metas.html"
-         class="text-[#0e8890] hover:text-[#0b6c72] text-[11px] font-black uppercase flex items-center gap-1 hover:underline transition-colors">
-        Ver detalhes <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-      </a>
-    </div>
-
-    <div id="metaProgresso" class="space-y-3 flex-1">
-      <p class="text-sm text-slate-400 text-center py-6">Carregando metas…</p>
-    </div>
-  </div>
-
-  <!-- 🏆 RANKING DA EQUIPE -->
-  <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col">
-    <div class="flex justify-between items-start mb-4 flex-wrap gap-2">
-      <div>
-        <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
-          <i data-lucide="trophy" class="w-3 h-3 text-amber-500"></i> Ranking da Equipe
-        </p>
-        <h3 id="rankingMesNome" class="text-base font-black text-[#000033] mt-1.5">—</h3>
-      </div>
-
-      <div class="flex items-center gap-2">
-        <label class="text-[10px] font-black text-slate-400 uppercase">Métrica:</label>
-<select id="rankingKpi" onchange="renderRanking()"
-  class="bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-lg px-2 py-1 focus:outline-none focus:border-[#0e8890]">
-  <option value="FAT TOTAL TIM">Fat. Total TIM</option>
-  <option value="APARELHO">Aparelho</option>
-  <option value="CONTROLE">Controle</option>
-  <option value="PÓS">Pós-Pago</option>
-  <option value="PORTABILIDADE">Portabilidade</option>
-  <option value="ACESSÓRIOS">Acessórios</option>
-</select>
-      </div>
-    </div>
-
-    <div id="rankingLista" class="space-y-2 flex-1">
-      <p class="text-sm text-slate-400 text-center py-6">Carregando ranking…</p>
-    </div>
-  </div>
-
-</div>
-
-  <!-- 🚨 CARDS INFERIORES -->
-  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-
-    <!-- CLIENTES EM RISCO (clicável) -->
-<button id="cardClientesRisco" onclick="navegar('faturas'); aplicarFiltroAtrasados();"
-      class="bg-white rounded-2xl p-6 border border-red-100 shadow-sm ring-2 ring-red-100 text-left hover:ring-red-300 hover:shadow-md transition-all cursor-pointer group">
-      <div class="flex justify-between items-start mb-3">
-        <div class="min-w-0">
-          <p class="text-[10px] font-black text-red-500 uppercase mb-1 flex items-center gap-1">
-            <i data-lucide="alert-triangle" class="w-3 h-3"></i> Clientes em Risco
-          </p>
-          <h3 id="statRisco" class="text-3xl font-black text-red-600">—</h3>
-          <p class="text-[10px] text-slate-400 mt-1 uppercase font-bold">30+ dias de atraso</p>
-        </div>
-        <div class="p-3 bg-red-50 text-red-500 rounded-xl shrink-0">
-          <i data-lucide="alert-octagon" class="w-6 h-6"></i>
-        </div>
-      </div>
-      <p class="text-[10px] text-red-600 font-black uppercase flex items-center gap-1 group-hover:gap-2 transition-all">
-        Gerenciar faturas <i data-lucide="arrow-right" class="w-3 h-3"></i>
-      </p>
-    </button>
-
-    <!-- (espaço pra futuros cards) -->
-
-  </div>
-
-</div>
 
 <!-- ===== CONCILIAÇÃO TIM ===== -->
 <div id="view-conciliacao" class="hidden animate-fade-in">
@@ -2562,12 +2464,16 @@ async function verificarAuth() {
     .from('perfis').select('*').eq('id', session.user.id).single();
   state.perfil = perfil || { nome_completo: session.user.email, permissao: 'Operador' };
 
-const elUser = $('userName');
-const elPerm = $('userPerm');
-if (elUser) elUser.textContent = state.perfil.nome_completo || session.user.email;
-if (elPerm) elPerm.textContent = state.perfil.permissao;
+  // 👤 Atualiza nome e permissão no Header e na Sidebar
+  const nomeExibicao = state.perfil.nome_completo || session.user.email;
+  const permExibicao = state.perfil.permissao;
 
-    // 📸 Carrega avatar no header
+  if ($('userName')) $('userName').textContent = nomeExibicao;
+  if ($('userPerm')) $('userPerm').textContent = permExibicao;
+  if ($('sidebarUserName')) $('sidebarUserName').textContent = nomeExibicao;
+  if ($('sidebarUserPerm')) $('sidebarUserPerm').textContent = permExibicao;
+
+  // 📸 Carrega avatar no Header e na Sidebar
   atualizarAvatarUI(perfil?.avatar_url || null);
 
   // ─────────────────────────────────────────────────────────
@@ -2577,7 +2483,6 @@ if (elPerm) elPerm.textContent = state.perfil.permissao;
   const meuCargo = (cargos || []).find(c => c.id === state.perfil.cargo_id);
   const isAdmin = meuCargo?.is_admin === true;
 
-  // Carrega permissões padrão do cargo + overrides individuais
   const cargoPerms = meuCargo
     ? (await supabaseClient.from('cargo_permissoes').select('*').eq('cargo_id', meuCargo.id)).data || []
     : [];
@@ -2594,7 +2499,6 @@ if (elPerm) elPerm.textContent = state.perfil.permissao;
     perms[m] = cp ? cp.nivel : 'nenhum';
   });
 
-  // Guarda no state (usado pelo navegar() pra bloquear módulos sem acesso)
   state._permissoes = perms;
   state._isAdmin = isAdmin;
 
@@ -2605,13 +2509,9 @@ if (elPerm) elPerm.textContent = state.perfil.permissao;
     cardRisco.style.display = nivelFaturas !== 'nenhum' ? '' : 'none';
   }
 
-// Menu sempre completo — o bloqueio é no clique (navegar() / gate das páginas externas)
-document.getElementById('btnMenuMetas')?.classList.remove('hidden');
-document.getElementById('btnMenuUsuarios')?.classList.remove('hidden');
-
-// Menu sempre completo — o bloqueio é no clique (navegar() / gate das páginas externas)
-document.getElementById('btnMenuMetas')?.classList.remove('hidden');
-document.getElementById('btnMenuUsuarios')?.classList.remove('hidden');
+  // Menu externo sempre visível — o bloqueio ocorre no gate das páginas externas
+  document.getElementById('btnMenuMetas')?.classList.remove('hidden');
+  document.getElementById('btnMenuUsuarios')?.classList.remove('hidden');
 
   // Esconde badges de módulos sem acesso
   if (perms.suspensoes === 'nenhum') {
@@ -2621,22 +2521,24 @@ document.getElementById('btnMenuUsuarios')?.classList.remove('hidden');
     document.getElementById('badgeGestao')?.classList.add('hidden');
   }
 
- const hash = window.location.hash.replace('#', '').trim();
- const destinoInicial = (hash && TITULOS[hash]) ? hash : 'dashboard';
-
+  // 🔒 Oculta botões sem permissão em TODAS as navegações (Sidebar Desktop, Barra Mobile e Gaveta Mobile)
   MODULOS.forEach(m => {
     if (perms[m] === 'nenhum' && m !== 'dashboard') {
-      const menuItem = document.querySelector(`.nav-item[data-nav="${m}"]`);
-      if (menuItem) menuItem.style.display = 'none'; // Esconde o botão
+      document.querySelectorAll(`[data-nav="${m}"]`).forEach(el => {
+        el.style.display = 'none';
+      });
     }
   });
 
   // 🚀 REMOVE A TELA DE CARREGAMENTO
   const splash = document.getElementById('splashScreen');
   if (splash) {
-    splash.style.opacity = '0'; // Fade out
-    setTimeout(() => splash.remove(), 300); // Remove do HTML depois de 300ms
+    splash.style.opacity = '0';
+    setTimeout(() => splash.remove(), 300);
   }
+
+  const hash = window.location.hash.replace('#', '').trim();
+  const destinoInicial = (hash && TITULOS[hash]) ? hash : 'dashboard';
 
   navegar(destinoInicial);
   carregarClientes();
@@ -2720,22 +2622,16 @@ function navegar(destino) {
     }
   }
 
-  // 4. Atualiza estilo dos botões do menu
-  document.querySelectorAll('.nav-item').forEach(btn => {
-    if (btn.dataset.nav === 'usuarios') return;
-    if (btn.dataset.nav === 'metas') return;
+  // 4. Atualiza estilo dos botões do menu via sidebar.js (preserva o Liquid Cutout e a barra mobile)
+  if (typeof window.atualizarSidebarAtiva === 'function') {
+    window.atualizarSidebarAtiva(destino);
+  }
 
-    const ativo = btn.dataset.nav === destino;
-    btn.className = ativo
-      ? 'nav-item w-full flex items-center gap-3 px-3 py-2.5 bg-[#0e8890] text-white rounded-lg font-medium transition-colors shadow-md shadow-[#0e8890]/20 cursor-pointer'
-      : 'nav-item w-full flex items-center gap-3 px-3 py-2.5 text-slate-300 hover:text-white hover:bg-white/10 rounded-lg transition-colors group cursor-pointer';
-  });
-
-  // 5. Atualiza o título do header
+  // 5. Atualiza o título do header e reseta a rolagem
   const elTitulo = $('headerTitle');
   if (elTitulo) elTitulo.textContent = TITULOS[destino] || 'Portal';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-
 
     /* ==========================================================
        CARREGAR CLIENTES (Faturas + Stats)
@@ -6493,6 +6389,7 @@ async function carregarResumoDashboard() {
 async function carregarMetaPessoal() {
   const container = $('metaProgresso');
   const nomeMesEl = $('metaMesNome');
+  const heroPctEl = $('heroPctMedio');
   if (!container || !_dashMesAtual) return;
 
   try {
@@ -6507,6 +6404,7 @@ async function carregarMetaPessoal() {
     if (!data || !data.dados) {
       container.innerHTML = `<p class="text-sm text-slate-400 text-center py-6">Nenhuma meta cadastrada para <strong>${_dashMesAtual}</strong>.</p>`;
       if (nomeMesEl) nomeMesEl.textContent = _dashMesAtual;
+      if (heroPctEl) heroPctEl.textContent = '0%';
       return;
     }
 
@@ -6520,7 +6418,7 @@ async function carregarMetaPessoal() {
 
     const nomeUser = String(state.perfil?.nome_completo || '').toLowerCase().trim();
     const primeiroNomeUser = nomeUser.split(' ')[0];
-    let consultor = consultores.find(c => {
+    const consultor = consultores.find(c => {
       const primeiroNomeC = String(c.nome || '').toLowerCase().trim().split(' ')[0];
       return primeiroNomeC && primeiroNomeC === primeiroNomeUser;
     });
@@ -6545,9 +6443,9 @@ async function carregarMetaPessoal() {
     };
 
     const KPIs = [
-      { key: 'FAT TOTAL TIM', label: 'Fat. Total',  tipo: 'moeda' },
-      { key: 'APARELHO',      label: 'Aparelho',    tipo: 'moeda' },
-      { key: 'CONTROLE',      label: 'Controle',    tipo: 'numero' },
+      { key: 'FAT TOTAL TIM', label: 'Fat. Total',    tipo: 'moeda' },
+      { key: 'APARELHO',      label: 'Aparelho',      tipo: 'moeda' },
+      { key: 'CONTROLE',      label: 'Controle',      tipo: 'numero' },
       { key: 'PORTABILIDADE', label: 'Portabilidade', tipo: 'numero' },
     ];
 
@@ -6582,13 +6480,16 @@ async function carregarMetaPessoal() {
             </div>
           </div>
           <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-            <div class="${corBarra[cor]} h-2 rounded-full transition-all" style="width:${Math.min(100, pct)}%"></div>
+            <div class="${corBarra[cor]} h-2 rounded-full transition-all duration-500" style="width:${Math.min(100, pct)}%"></div>
           </div>
         </div>`;
     });
 
     const pctMedio = countPct > 0 ? somaPct / countPct : 0;
     const corMedio = pctMedio >= 100 ? 'emerald' : pctMedio >= 70 ? 'amber' : 'red';
+
+    // 🎯 Atualiza o destaque Hero do Bento Grid
+    if (heroPctEl) heroPctEl.textContent = `${pctMedio.toFixed(0)}%`;
 
     html += `
       <div class="flex flex-wrap items-center justify-between gap-3 pt-4 mt-2 border-t border-slate-100">
@@ -6607,6 +6508,7 @@ async function carregarMetaPessoal() {
   } catch (err) {
     console.error('[Dashboard Meta]', err);
     container.innerHTML = `<p class="text-sm text-red-500 text-center py-6">Erro ao carregar metas: ${err.message}</p>`;
+    if (heroPctEl) heroPctEl.textContent = '—';
   }
 }
 
