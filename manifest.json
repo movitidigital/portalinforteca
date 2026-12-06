@@ -28,7 +28,7 @@
     {
       "name": "Meu Painel",
       "short_name": "Painel",
-      "url": "/premiada.html",
+      "url": "/dashboard.html",
       "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
     },
     {
