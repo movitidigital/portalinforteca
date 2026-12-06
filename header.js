@@ -44,7 +44,7 @@
     header.className = 'h-16 md:h-20 bg-white border-b border-slate-200 flex items-center justify-between px-4 md:px-8 z-10 shrink-0';
 
     header.innerHTML = `
-      <div class="flex items-center gap-3">
+      <div class="flex md:hidden items-center gap-3">
         <button onclick="if(window.toggleSidebar) toggleSidebar();" class="md:hidden p-2 text-slate-600 hover:bg-slate-100 rounded-lg">
           <i data-lucide="menu" class="w-6 h-6"></i>
         </button>
@@ -197,6 +197,11 @@
       if (elNome) elNome.textContent = nome;
       if (elPerm) elPerm.textContent = perm;
 
+       const elSideNome = $('sidebarUserName');
+const elSidePerm = $('sidebarUserPerm');
+if (elSideNome) elSideNome.textContent = nome;
+if (elSidePerm) elSidePerm.textContent = perm;
+
       // 4) Atualiza avatar
       atualizarAvatarUI(perfil?.avatar_url || null);
 
@@ -209,12 +214,13 @@
   /* ==========================================================
      AVATAR — UI
      ========================================================== */
-  function atualizarAvatarUI(url) {
-    _avatarUrlAtual = url || null;
-    const img = $('headerAvatarImg');
-    const icone = $('headerAvatarIcone');
+function atualizarAvatarUI(url) {
+  _avatarUrlAtual = url || null;
+  [
+    { img: $('headerAvatarImg'), icone: $('headerAvatarIcone') },
+    { img: $('sidebarAvatarImg'), icone: $('sidebarAvatarIcone') }
+  ].forEach(({ img, icone }) => {
     if (!img || !icone) return;
-
     if (url) {
       img.src = url;
       img.classList.remove('hidden');
@@ -224,7 +230,8 @@
       img.classList.add('hidden');
       icone.classList.remove('hidden');
     }
-  }
+  });
+}
 
   function renderPreviewAvatar(url) {
     const box = $('avatarPreview');
