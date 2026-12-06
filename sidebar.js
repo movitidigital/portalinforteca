@@ -34,7 +34,7 @@
     { key: 'usuarios',       tipo: 'page', url: 'usuarios.html',     icon: 'user-cog',         label: 'Gestão de Usuários' },
   ];
 
- /* ============================================================
+  /* ============================================================
      CSS INJETADO (collapse + liquid cutout + PWA bottom bar)
      ============================================================ */
   const CSS = `
@@ -146,7 +146,7 @@
     return page === item.url;
   }
 
-/* ============================================================
+  /* ============================================================
      BUILDERS DE HTML (Perfil Centralizado + Cutout + PWA Bar)
      ============================================================ */
   function buildBrandingHTML() {
@@ -154,7 +154,7 @@
       <div id="sidebarProfileBox" class="relative flex flex-col items-center text-center pt-7 pb-5 px-4 border-b border-white/10 shrink-0 transition-all">
         <!-- Botão recolher no canto superior direito -->
         <button id="sidebarToggle" onclick="window.toggleSidebarCollapse && window.toggleSidebarCollapse()"
-          class="hidden md:flex absolute top-3 right-3 p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
+          class="hidden md:flex absolute top-3 right-3 p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
           title="Recolher / expandir menu">
           <i data-lucide="panel-left-close" id="sidebarToggleIcon" class="w-4 h-4"></i>
         </button>
@@ -236,6 +236,18 @@
       </nav>`;
   }
 
+  function buildFooterHTML() {
+    return `
+      <div class="p-3 border-t border-white/10 shrink-0">
+        <button onclick="if(window.terminarSessao) window.terminarSessao()"
+          class="logout-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
+          title="Sair do sistema">
+          <i data-lucide="log-out" class="w-4 h-4 shrink-0"></i>
+          <span class="logout-label text-xs font-bold tracking-wide">Sair</span>
+        </button>
+      </div>`;
+  }
+
   function buildMobilePWANavHTML() {
     const mobilePrincipais = ['dashboard', 'clientes', 'portabilidades', 'faturas'];
     const labelsCurtos = { dashboard: 'Início', clientes: 'Clientes', portabilidades: 'Portab.', faturas: 'Faturas' };
@@ -307,7 +319,7 @@
     const aside = document.getElementById('sidebar');
     if (!aside) return;
 
-    // Garante que no desktop a sidebar aparece limpa sem corte e no mobile fica oculta (usa a barra inferior PWA)
+    // Desktop exibe a sidebar completa; Mobile oculta e usa a barra inferior PWA
     aside.className = 'hidden md:flex flex-col justify-between w-64 min-h-screen text-white shrink-0 select-none z-30 shadow-2xl';
 
     aside.innerHTML = `
@@ -346,7 +358,6 @@
     });
   };
 
-   
   /* ============================================================
      COLLAPSE
      ============================================================ */
@@ -357,7 +368,7 @@
     if (!s) return;
     if (colapsado) s.classList.add('collapsed');
     else s.classList.remove('collapsed');
-    document.documentElement.style.setProperty('--sidebar-width', colapsado ? '72px' : '256px');
+    document.documentElement.style.setProperty('--sidebar-width', colapsado ? '76px' : '256px');
   }
 
   function toggleSidebarCollapse() {
@@ -415,59 +426,72 @@
 })();
 
 /* ============================================================
-   VERIFICAÇÃO DE PERMISSÕES DO MENU
+   VERIFICAÇÃO DE PERMISSÕES E PERFIL DO MENU
    ============================================================ */
 async function aplicarPermissoesMenu() {
-  // Garante que o supabaseClient já foi carregado pela página
   if (typeof supabaseClient === 'undefined') {
     setTimeout(aplicarPermissoesMenu, 50);
     return;
   }
 
-  const { data: { session } } = await supabaseClient.auth.getSession();
-  if (!session) return;
+  try {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    if (!session) return;
 
-  const { data: perfil } = await supabaseClient.from('perfis').select('*').eq('id', session.user.id).single();
-  const { data: cargos } = await supabaseClient.from('cargos').select('*');
-  const meuCargo = (cargos || []).find(c => c.id === perfil?.cargo_id);
-  
-  // Se for Admin Master, não esconde nada
-  if (meuCargo?.is_admin === true) return; 
+    const { data: perfil } = await supabaseClient.from('perfis').select('*').eq('id', session.user.id).single();
 
-  const cargoPerms = meuCargo ? (await supabaseClient.from('cargo_permissoes').select('*').eq('cargo_id', meuCargo.id)).data || [] : [];
-  const userPerms = (await supabaseClient.from('usuario_permissoes').select('*').eq('user_id', session.user.id)).data || [];
+    // Preenche nome, cargo e avatar na sidebar em todas as páginas
+    const elNome = document.getElementById('sidebarUserName');
+    const elPerm = document.getElementById('sidebarUserPerm');
+    const elImg  = document.getElementById('sidebarAvatarImg');
+    const elIcon = document.getElementById('sidebarAvatarIcone');
 
-  const MODULOS_MENU = [
-    'clientes', 'portabilidades', 'faturas', 'suspensoes', 'gestao', 
-    'conciliacao', 'espelho', 'politicas', 'relatorios', 'prospeccao', 
-    'treinamento', 'premiada', 'metas', 'usuarios'
-  ];
-
-  // Para evitar o "piscar", escondemos o menu temporariamente antes de aplicar as regras
-  const nav = document.querySelector('#sidebar nav');
-  if (nav) nav.style.opacity = '0';
-
-  MODULOS_MENU.forEach(m => {
-    let nivel = 'nenhum';
-    const ov = userPerms.find(o => o.modulo === m);
-    if (ov) nivel = ov.nivel;
-    else {
-      const cp = cargoPerms.find(p => p.modulo === m);
-      if (cp) nivel = cp.nivel;
+    if (elNome) elNome.textContent = perfil?.nome_completo || session.user.email;
+    if (elPerm) elPerm.textContent = perfil?.permissao || 'Operador';
+    if (perfil?.avatar_url && elImg && elIcon) {
+      elImg.src = perfil.avatar_url;
+      elImg.classList.remove('hidden');
+      elIcon.classList.add('hidden');
     }
 
-    if (nivel === 'nenhum') {
-      const menuItem = document.querySelector(`.nav-item[data-nav="${m}"]`);
-      if (menuItem) menuItem.style.display = 'none';
-    }
-  });
+    const { data: cargos } = await supabaseClient.from('cargos').select('*');
+    const meuCargo = (cargos || []).find(c => c.id === perfil?.cargo_id);
+    if (meuCargo?.is_admin === true) return;
 
-  // Volta a mostrar o menu já com os itens corretos
-  if (nav) nav.style.opacity = '1';
+    const cargoPerms = meuCargo ? (await supabaseClient.from('cargo_permissoes').select('*').eq('cargo_id', meuCargo.id)).data || [] : [];
+    const userPerms = (await supabaseClient.from('usuario_permissoes').select('*').eq('user_id', session.user.id)).data || [];
+
+    const MODULOS_MENU = [
+      'clientes', 'portabilidades', 'faturas', 'suspensoes', 'gestao', 
+      'conciliacao', 'espelho', 'politicas', 'relatorios', 'prospeccao', 
+      'treinamento', 'premiada', 'metas', 'usuarios'
+    ];
+
+    const nav = document.querySelector('#sidebar nav');
+    if (nav) nav.style.opacity = '0';
+
+    MODULOS_MENU.forEach(m => {
+      let nivel = 'nenhum';
+      const ov = userPerms.find(o => o.modulo === m);
+      if (ov) nivel = ov.nivel;
+      else {
+        const cp = cargoPerms.find(p => p.modulo === m);
+        if (cp) nivel = cp.nivel;
+      }
+
+      if (nivel === 'nenhum') {
+        document.querySelectorAll(`[data-nav="${m}"], [data-mobile-nav="${m}"], [data-drawer-nav="${m}"]`).forEach(el => {
+          el.style.display = 'none';
+        });
+      }
+    });
+
+    if (nav) nav.style.opacity = '1';
+  } catch (err) {
+    console.error('[Sidebar Permissões]', err);
+  }
 }
 
-// Executa assim que o HTML estiver pronto, sem atrasos desnecessários
 document.addEventListener('DOMContentLoaded', () => {
-  // O 10ms é só para garantir que o IIFE lá em cima já desenhou o menu na tela
   setTimeout(aplicarPermissoesMenu, 10);
 });
