@@ -493,11 +493,6 @@
       };
     }
 
-    function gerarEstadoPadrao() {
-      const outubro = criarMes('OUTUBRO / 2026');
-      return { versao: 15, mesAtual: 'OUTUBRO / 2026', meses: { 'OUTUBRO / 2026': outubro } };
-    }
-
 function migrarEstado(st) {
   // v16: zeros agora são VÁLIDOS e persistem — não apagar mais
   if (!st.versao || st.versao < 16) {
@@ -513,6 +508,53 @@ function migrarEstado(st) {
   }
   return st;
 }
+// Helper para gerar o mês corrente no formato padrão (ex: "DEZEMBRO/2026")
+    function obterMesCorrenteStr(comEspaco = false) {
+      const meses = [
+        'JANEIRO', 'FEVEREIRO', 'MARÇO', 'ABRIL', 'MAIO', 'JUNHO',
+        'JULHO', 'AGOSTO', 'SETEMBRO', 'OUTUBRO', 'NOVEMBRO', 'DEZEMBRO'
+      ];
+      const hoje = new Date();
+      const sep = comEspaco ? ' / ' : '/';
+      return `${meses[hoje.getMonth()]}${sep}${hoje.getFullYear()}`;
+    }
+
+    // Helper para encontrar o mês corrente no banco (aceita "DEZEMBRO/2026" ou "DEZEMBRO / 2026")
+    function encontrarChaveMesCorrente(mesesObj) {
+      const hoje = new Date();
+      const meses = [
+        'JANEIRO', 'FEVEREIRO', 'MARÇO', 'ABRIL', 'MAIO', 'JUNHO',
+        'JULHO', 'AGOSTO', 'SETEMBRO', 'OUTUBRO', 'NOVEMBRO', 'DEZEMBRO'
+      ];
+      const nomeMesAtual = meses[hoje.getMonth()];
+      const anoAtual = String(hoje.getFullYear());
+
+      return Object.keys(mesesObj).find(chave => {
+        const norm = chave.toUpperCase().replace(/\s+/g, '');
+        return norm === `${nomeMesAtual}/${anoAtual}`;
+      }) || null;
+    }
+
+    function gerarEstadoPadrao() {
+      const mesCorrente = obterMesCorrenteStr(false);
+      const mesObj = criarMes(mesCorrente);
+      return { versao: 16, mesAtual: mesCorrente, meses: { [mesCorrente]: mesObj } };
+    }
+
+    function migrarEstado(st) {
+      if (!st.versao || st.versao < 16) {
+        Object.keys(st.meses || {}).forEach(nm => {
+          (st.meses[nm].consultores || []).forEach(c => {
+            LINHAS_DIARIO.forEach(k => {
+              if (!Array.isArray(c.diario[k])) c.diario[k] = new Array(DIAS_NO_MES).fill('');
+              while (c.diario[k].length < DIAS_NO_MES) c.diario[k].push('');
+            });
+          });
+        });
+        st.versao = 16;
+      }
+      return st;
+    }
 
     async function carregarEstado() {
       try {
@@ -520,7 +562,7 @@ function migrarEstado(st) {
         if (data && data.length > 0) {
           const mesesFromDB = {};
           data.forEach(row => { mesesFromDB[row.mes] = row.dados; });
-          
+
           Object.keys(mesesFromDB).forEach(nm => {
             mesesFromDB[nm].consultores.forEach(c => {
               LINHAS_DIARIO.forEach(k => {
@@ -530,15 +572,24 @@ function migrarEstado(st) {
             });
           });
 
-          let mesAtual = null;
-          const localRaw = localStorage.getItem(STORAGE_KEY);
-          if (localRaw) {
-             const localParsed = JSON.parse(localRaw);
-             if (mesesFromDB[localParsed.mesAtual]) mesAtual = localParsed.mesAtual;
-          }
+          // 1. Prioriza SEMPRE o mês corrente do calendário ao abrir a página
+          let mesAtual = encontrarChaveMesCorrente(mesesFromDB);
+
+          // 2. Se o mês corrente ainda não existir no banco, pega o mais recente cronologicamente
           if (!mesAtual) {
-             const nomesMeses = Object.keys(mesesFromDB).sort();
-             mesAtual = nomesMeses[nomesMeses.length - 1];
+            const mesesMap = {
+              'JANEIRO': 1, 'FEVEREIRO': 2, 'MARÇO': 3, 'ABRIL': 4, 'MAIO': 5, 'JUNHO': 6,
+              'JULHO': 7, 'AGOSTO': 8, 'SETEMBRO': 9, 'OUTUBRO': 10, 'NOVEMBRO': 11, 'DEZEMBRO': 12
+            };
+            const ordenados = Object.keys(mesesFromDB).sort((a, b) => {
+              const mA = a.match(/([A-ZÇ]+)\s*\/\s*(\d{4})/i);
+              const mB = b.match(/([A-ZÇ]+)\s*\/\s*(\d{4})/i);
+              if (!mA || !mB) return a.localeCompare(b);
+              const pesoA = (parseInt(mA[2]) * 100) + (mesesMap[mA[1].toUpperCase()] || 0);
+              const pesoB = (parseInt(mB[2]) * 100) + (mesesMap[mB[1].toUpperCase()] || 0);
+              return pesoA - pesoB;
+            });
+            mesAtual = ordenados[ordenados.length - 1];
           }
 
           let stDB = { versao: 16, mesAtual: mesAtual, meses: mesesFromDB };
@@ -547,10 +598,15 @@ function migrarEstado(st) {
       } catch (e) {
         console.warn("Supabase fetch failed. Carregando dados locais.", e);
       }
-      
+
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) return migrarEstado(JSON.parse(raw));
-      
+      if (raw) {
+        const parsed = migrarEstado(JSON.parse(raw));
+        const chaveCorrente = encontrarChaveMesCorrente(parsed.meses || {});
+        if (chaveCorrente) parsed.mesAtual = chaveCorrente;
+        return parsed;
+      }
+
       return gerarEstadoPadrao();
     }
     
@@ -1736,54 +1792,18 @@ async function gerarArtesMetas() {
   }
 }
     
-    window.onload = async () => {
+window.onload = async () => {
       lucide.createIcons();
-      
-      // 1. Verifica se o usuário está logado
+
+      // 1. Verifica se o usuário está logado e aplica permissões da tela
       const ok = await verificarAuth();
       if (!ok) return;
 
-      // 2. Carrega os dados do sistema (tabelas, metas, etc)
+      // 2. Carrega os dados do sistema já no mês corrente
       state = await carregarEstado();
       recalcAll();
 
-      // 3. Aplica a regra de esconder o menu (AQUI ESTÁ A MÁGICA)
-      const supabaseUrl = 'https://zldugoqlcrzarpqvtaoh.supabase.co';
-      const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpsZHVnb3FsY3J6YXJwcXZ0YW9oIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA0NTU5NzUsImV4cCI6MjEwNjAzMTk3NX0.wUzL7ZmMdoksTVC_PlIiT1nDkhJnf7l0UYMcY-NShWA';
-      const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
-
-      const { data: { session } } = await supabaseClient.auth.getSession();
-      if (session) {
-        const { data: perfil } = await supabaseClient.from('perfis').select('*').eq('id', session.user.id).single();
-        const { data: cargos } = await supabaseClient.from('cargos').select('*');
-        const meuCargo = (cargos || []).find(c => c.id === perfil?.cargo_id);
-        const isAdmin = meuCargo?.is_admin === true;
-
-        if (!isAdmin) {
-          const cargoPerms = meuCargo ? (await supabaseClient.from('cargo_permissoes').select('*').eq('cargo_id', meuCargo.id)).data || [] : [];
-          const userPerms = (await supabaseClient.from('usuario_permissoes').select('*').eq('user_id', session.user.id)).data || [];
-          
-          const MODULOS_MENU = ['dashboard','clientes','portabilidades','faturas','suspensoes','gestao','conciliacao','espelho','politicas','prospeccao','metas'];
-
-          MODULOS_MENU.forEach(m => {
-            let nivel = 'nenhum';
-            const ov = userPerms.find(o => o.modulo === m);
-            if (ov) nivel = ov.nivel;
-            else {
-              const cp = cargoPerms.find(p => p.modulo === m);
-              if (cp) nivel = cp.nivel;
-            }
-
-            // Se não tem acesso, esconde o item do menu
-            if (nivel === 'nenhum' && m !== 'dashboard' && m !== 'metas') {
-              const menuItem = document.querySelector(`.nav-item[data-nav="${m}"]`);
-              if (menuItem) menuItem.style.display = 'none';
-            }
-          });
-        }
-      }
-
-      // 4. AGORA SIM! Mostra a sidebar suavemente com os botões certos
+      // 3. Exibe a sidebar suavemente
       const sidebar = document.getElementById('sidebar');
       if (sidebar) {
         sidebar.classList.remove('opacity-0');
